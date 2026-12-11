@@ -3,7 +3,7 @@
 Free After Effects panel: a chat that writes expressions and keyframes for you.
 Understands Egyptian Arabic, Arabic and English.
 
-Developer: Ahmed Shehata (أحمد شحاتة) - https://ahmedshehatastudio.com - https://www.instagram.com/ahmedfilmmaker.1/
+Developer: Ahmed Shehata (أحمد شحاتة) - https://ahmedshehatastudio.com
 
 ## Install (Windows)
 1. Download `ExpressionPro_Setup.exe` from the website: https://ahmedshehatastudio.com

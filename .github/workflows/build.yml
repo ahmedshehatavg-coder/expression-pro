@@ -1,0 +1,29 @@
+name: Build and Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Restore icons
+        run: |
+          base64 -d assets/icon.ico.b64 > assets/icon.ico
+          base64 -d ExpressionPro/icon.png.b64 > ExpressionPro/icon.png
+          rm assets/icon.ico.b64 ExpressionPro/icon.png.b64
+          mkdir -p dist
+      - name: Build installer
+        run: cd installer && makensis -V2 ExpressionPro.nsi
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.0
+          name: Expression Pro v1.2.0
+          make_latest: true
+          files: dist/ExpressionPro_Setup.exe

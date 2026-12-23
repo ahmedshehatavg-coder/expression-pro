@@ -1,4 +1,4 @@
-var VERSION="1.3";
+var VERSION="1.4";
 var MODELS=["gemini-flash-lite-latest","gemini-flash-latest"];
 var SYS="You are Expression Pro, an expert Adobe After Effects expression writer. The user may write in Egyptian Arabic, Arabic or English. "+
 "Reply with exactly: first ONE ```js code block containing only the final expression (valid After Effects JavaScript, no explanations inside), "+
@@ -38,15 +38,36 @@ function context(){ var c=convo.slice(-10); while(c.length&&c[0].role!=="user") 
 
 function add(text,cls){ var d=document.createElement("div"); d.className="msg "+(cls||""); d.setAttribute("dir","auto"); d.textContent=text; chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d; }
 function showKey(v){ $("keybox").style.display=v?"block":"none"; }
-function openKeyPage(){
-  var u="https://aistudio.google.com/apikey";
+function openURL(u){
   try{ window.cep.util.openURLInDefaultBrowser(u); }catch(e){ try{ window.__adobe_cep__.openURLInDefaultBrowser(u); }catch(e2){} }
+}
+function openKeyPage(){ openURL("https://aistudio.google.com/apikey"); }
+/* ---- updates: compares this version with the newest release; the download page is the website ---- */
+var UPDATE_PAGE="https://library.ahmedshehatastudio.com/expression-pro";
+var RELEASE_API="https://api.github.com/repos/ahmedshehatavg-coder/expression-pro/releases/latest";
+function vnum(s){ var p=String(s||"").replace(/^[^0-9]*/,"").split("."); return [parseInt(p[0],10)||0,parseInt(p[1],10)||0,parseInt(p[2],10)||0]; }
+function isNewer(a,b){ var x=vnum(a),y=vnum(b); for(var i=0;i<3;i++){ if(x[i]!==y[i]) return x[i]>y[i]; } return false; }
+async function checkUpdate(manual){
+  var latest="";
+  try{
+    var r=await fetch(RELEASE_API,{headers:{"Accept":"application/vnd.github+json"}});
+    if(r.ok){ var j=await r.json(); latest=String(j.tag_name||""); }
+  }catch(e){}
+  if(!latest){ if(manual) add("Could not check for updates now. Check your internet connection and try again.","err"); return; }
+  if(isNewer(latest,VERSION)){
+    $("upd").classList.add("new"); $("upd").textContent="Update "+latest.replace(/^v/,"");
+    var d=add("A new version ("+latest.replace(/^v/,"")+") is available. You have "+VERSION+".");
+    var b=document.createElement("button"); b.textContent="Download update"; b.style.marginTop="6px"; b.style.display="block";
+    b.onclick=function(){ openURL(UPDATE_PAGE); };
+    d.appendChild(b);
+  } else if(manual) add("You have the latest version ("+VERSION+").");
 }
 showKey(!KEY);
 $("keybtn").onclick=function(){ showKey($("keybox").style.display!=="block"); };
 $("getkey").onclick=openKeyPage;
 $("savekey").onclick=function(){ var v=clean($("key").value); if(!v){ add("Paste the key first.","err"); return; } setKey(v); $("key").value=""; showKey(false); add("Key saved. You will not be asked again."); };
 $("auto").onchange=saveSettings;
+$("upd").onclick=function(){ if($("upd").classList.contains("new")) openURL(UPDATE_PAGE); else checkUpdate(true); };
 $("clear").onclick=function(){ chat.innerHTML=""; convo=[]; saveChat(); };
 function sleep(ms){ return new Promise(function(r){setTimeout(r,ms)}); }
 async function callGemini(contents){
@@ -187,5 +208,6 @@ loadFile("settings.json",function(o){
   showKey(!KEY);
   loadFile("chat.json",function(c){
     if(c&&c.convo&&c.convo.length&&!convo.length){ convo=c.convo; restoreChat(); }
+    checkUpdate(false);
   });
 });

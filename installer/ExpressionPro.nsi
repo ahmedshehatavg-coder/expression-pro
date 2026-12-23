@@ -2,7 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define APPNAME "Expression Pro"
-!define VERSION "1.2.0"
+!define VERSION "1.3.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ExpressionPro"
 
 Name "${APPNAME}"
@@ -11,7 +11,7 @@ InstallDir "$APPDATA\Adobe\CEP\extensions\ExpressionPro"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "Ahmed Shehata"
-VIProductVersion "1.2.0.0"
+VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "CompanyName" "Ahmed Shehata"
 VIAddVersionKey "FileDescription" "${APPNAME} Setup"
@@ -39,6 +39,7 @@ Section "Install"
   WriteRegStr HKCU "Software\Adobe\CSXS.10" "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.11" "PlayerDebugMode" "1"
   WriteRegStr HKCU "Software\Adobe\CSXS.12" "PlayerDebugMode" "1"
+  WriteRegStr HKCU "Software\Adobe\CSXS.13" "PlayerDebugMode" "1"
 
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
